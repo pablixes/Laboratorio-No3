@@ -1,0 +1,87 @@
+//******************************************/
+// Universidad del Valle de Guatemala 
+// BE3029 - Electrónica Digital 2
+// Pablo Gómez - 24412
+// Laboratorio No3
+//******************************************/
+
+
+//******************************************/
+// Librerias
+//******************************************/
+#include <Arduino.h>
+#include <LiquidCrystal.h>
+
+//******************************************/
+// Definiciones
+//******************************************/
+
+
+//******************************************/
+// Variables globales
+//******************************************/
+const int pinPotRojo = 34;
+const int pinPotVerde = 35;
+
+const int rs = 33, en = 32, d4 = 25, d5 = 26, d6 = 27, d7 = 14;
+LiquidCrystal lcd(rs, en, d4, d5, d6, d7);
+
+uint8_t valRojo = 0;   //
+uint8_t valVerde = 0;  //
+
+unsigned long prevTimeUART = 0; // tecnicamente se usa para que el print de la terminal serial se haga cada 250 ms, no cada loop, y asu no se cargue de datnos texto. 
+
+
+//******************************************/
+// ISRs Rutinas de Interrupcion
+//******************************************/
+
+//******************************************/
+// Configuracion
+//******************************************/
+void setup() {
+  Serial.begin(115200); // Inicializar UART a 115200 baudios
+
+  lcd.begin(16, 2); // Inicializar LCD con 16 columnas y 2 filas
+  lcd.clear();
+
+  // Despliegue de encabezados en la fila 0
+  lcd.setCursor(0, 0);
+  lcd.print("ROJO");
+  lcd.setCursor(5, 0);
+  lcd.print("VERDE");
+  //lcd.setCursor(12, 0);
+  //lcd.print("AZUL");
+
+}
+
+//******************************************/
+// Loop Principal
+//******************************************/
+void loop() {
+  // Lectura del ADC de 12 bits (0-4095) y ajuste a 8 bits (0-255)
+  valRojo = analogRead(pinPotRojo) / 16;  //
+  valVerde = analogRead(pinPotVerde) / 16; //
+
+  // Envío periódico a la terminal serial cada 250 ms
+  if (millis() - prevTimeUART >= 250) {
+    prevTimeUART = millis();
+    Serial.print("Rojo: ");
+    Serial.print(valRojo);
+    lcd.setCursor(0, 1);
+    lcd.print("   "); // Limpiar caracteres previos
+    lcd.setCursor(0, 1);
+    lcd.print(valRojo);
+    Serial.print(" | Verde: ");
+    Serial.println(valVerde); 
+    lcd.setCursor(5, 1);
+    lcd.print("   ");
+    lcd.setCursor(5, 1);
+    lcd.print(valVerde);
+  }
+
+}
+
+//******************************************/
+// Otras funciones
+//******************************************/
